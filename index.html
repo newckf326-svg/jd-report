@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>京東集團分析報告</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts for Roboto and Noto Sans CJK -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&family=Noto+Sans+SC:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Roboto', 'Noto Sans SC', sans-serif;
+            background-color: #f4f4f9;
+            color: #333;
+            margin: 0;
+        }
+        .navbar {
+            transition: transform 0.3s ease;
+            background-color: #E2231A; /* 京東紅 */
+        }
+        .navbar-hidden {
+            transform: translateY(-100%);
+        }
+        .section {
+            padding: 2rem;
+            margin: 1rem;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .chart-container {
+            max-width: 100%;
+            height: 300px;
+            margin: 1rem 0;
+        }
+        .table-container {
+            overflow-x: auto;
+        }
+        @media (max-width: 640px) {
+            .navbar {
+                position: fixed;
+                width: 100%;
+                z-index: 1000;
+            }
+            .section {
+                padding: 1rem;
+                margin: 0.5rem;
+            }
+            .chart-container {
+                height: 250px;
+            }
+        }
+        /* 淡入動畫 */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+    <!-- 導航欄 -->
+    <nav id="navbar" class="navbar text-white fixed top-0 w-full z-10 shadow-lg">
+        <div class="container mx-auto flex justify-between items-center p-4">
+            <div class="text-lg font-bold">京東集團分析報告</div>
+            <button id="menu-toggle" class="sm:hidden focus:outline-none">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path>
+                </svg>
+            </button>
+            <ul id="nav-menu" class="hidden sm:flex space-x-6">
+                <li><a href="#overview" class="hover:underline">業務概覽</a></li>
+                <li><a href="#market" class="hover:underline">市場分析</a></li>
+                <li><a href="#competition" class="hover:underline">競爭分析</a></li>
+                <li><a href="#valuation" class="hover:underline">估值分析</a></li>
+                <li><a href="#conclusion" class="hover:underline">結論</a></li>
+            </ul>
+        </div>
+        <!-- 手機端菜單 -->
+        <ul id="mobile-menu" class="hidden bg-red-700 text-white p-4 sm:hidden">
+            <li><a href="#overview" class="block py-2 hover:bg-red-800">業務概覽</a></li>
+            <li><a href="#market" class="block py-2 hover:bg-red-800">市場分析</a></li>
+            <li><a href="#competition" class="block py-2 hover:bg-red-800">競爭分析</a></li>
+            <li><a href="#valuation" class="block py-2 hover:bg-red-800">估值分析</a></li>
+            <li><a href="#conclusion" class="block py-2 hover:bg-red-800">結論</a></li>
+        </ul>
+    </nav>
+
+    <!-- 主要內容 -->
+    <div class="container mx-auto mt-20">
+        <!-- 業務概覽 -->
+        <section id="overview" class="section fade-in">
+            <h2 class="text-2xl font-bold mb-4">業務概覽</h2>
+            <p class="mb-4">京東集團（JD.com）是中國領先的電商和科技公司，業務涵蓋電商零售、京東物流和新業務（京東健康、京東雲等）。2024年總收入約1.2萬億元人民幣，淨利潤率約3.5%。</p>
+            <ul class="list-disc pl-6 mb-4">
+                <li><strong>電商零售</strong>：自營+第三方平台，收入來自商品銷售和服務費。</li>
+                <li><strong>京東物流</strong>：全國覆蓋的倉儲配送網絡，服務B2C和B2B客戶。</li>
+                <li><strong>新業務</strong>：京東健康和京東雲，聚焦醫療和技術服務。</li>
+            </ul>
+            <div class="chart-container">
+                <canvas id="revenueChart"></canvas>
+            </div>
+        </section>
+
+        <!-- 市場分析 -->
+        <section id="market" class="section fade-in">
+            <h2 class="text-2xl font-bold mb-4">市場分析</h2>
+            <p class="mb-4">中國電商市場2025年預計達15萬億元人民幣，京東市場份額約20%-25%。物流市場年均增長6%，健康醫療和雲計算市場快速擴張，為京東物流和京東健康提供增長機遇。</p>
+            <div class="chart-container">
+                <canvas id="marketChart"></canvas>
+            </div>
+        </section>
+
+        <!-- 競爭分析 -->
+        <section id="competition" class="section fade-in">
+            <h2 class="text-2xl font-bold mb-4">競爭分析</h2>
+            <h3 class="text-xl font-semibold mb-2">SWOT分析</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                <div>
+                    <p><strong>優勢</strong>：自建物流、品質保證、技術基礎設施</p>
+                    <p><strong>機會</strong>：下沉市場、健康醫療需求增長</p>
+                </div>
+                <div>
+                    <p><strong>劣勢</strong>：自營模式成本高、國際化緩慢</p>
+                    <p><strong>威脅</strong>：價格戰、監管壓力</p>
+                </div>
+            </div>
+            <h3 class="text-xl font-semibold mb-2">波特五力分析</h3>
+            <div class="chart-container">
+                <canvas id="porterChart"></canvas>
+            </div>
+            <h3 class="text-xl font-semibold mb-2">PEST分析</h3>
+            <ul class="list-disc pl-6 mb-4">
+                <li><strong>政治</strong>：反壟斷和數據安全法增加合規成本，但數字經濟支持政策利好。</li>
+                <li><strong>經濟</strong>：消費升級和下沉市場需求推動電商增長。</li>
+                <li><strong>社會</strong>：老齡化和健康意識提升利好京東健康。</li>
+                <li><strong>技術</strong>：AI和5G技術提升供應鏈效率。</li>
+            </ul>
+        </section>
+
+        <!-- 估值分析 -->
+        <section id="valuation" class="section fade-in">
+            <h2 class="text-2xl font-bold mb-4">估值分析</h2>
+            <h3 class="text-xl font-semibold mb-2">自由現金流折現（DCF）</h3>
+            <p class="mb-4">假設2025-2027年收入增長8%，WACC 8%，永續增長率2.5%，估算股權價值約7390億元，每股246元人民幣。考慮因素包括價格戰風險和宏觀經濟放緩。</p>
+            <h3 class="text-xl font-semibold mb-2">分部估值法（SOTP）</h3>
+            <p class="mb-4">電商零售估值6000億元，物流1500億元，新業務1000億元，總股權價值約8000億元，每股267元人民幣。市場價（180-200元）偏低，顯示投資機會。</p>
+            <div class="table-container">
+                <table class="w-full border-collapse border mb-4">
+                    <thead>
+                        <tr class="bg-gray-200">
+                            <th class="border p-2">分部</th>
+                            <th class="border p-2">收入 (億元)</th>
+                            <th class="border p-2">市銷率</th>
+                            <th class="border p-2">估值 (億元)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td class="border p-2">電商零售</td><td class="border p-2">10000</td><td class="border p-2">0.6</td><td class="border p-2">6000</td></tr>
+                        <tr><td class="border p-2">京東物流</td><td class="border p-2">1500</td><td class="border p-2">1.0</td><td class="border p-2">1500</td></tr>
+                        <tr><td class="border p-2">新業務</td><td class="border p-2">500</td><td class="border p-2">2.0</td><td class="border p-2">1000</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 結論與建議 -->
+        <section id="conclusion" class="section fade-in">
+            <h2 class="text-2xl font-bold mb-4">結論與建議</h2>
+            <p class="mb-4">京東估值偏低（DCF: 246元/股，SOTP: 267元/股，市場價180-200元），具長期投資價值。建議增持，關注物流和新業務增長，警惕價格戰和監管風險。</p>
+            <ul class="list-disc pl-6">
+                <li>增持京東股票，特別看好物流和健康業務。</li>
+                <li>監控國際化進展和雲計算市場突破。</li>
+                <li>關注電商政策和競爭格局變化。</li>
+            </ul>
+        </section>
+    </div>
+
+    <!-- JavaScript 實現導航和圖表 -->
+    <script>
+        // 手機端導航菜單切換
+        const menuToggle = document.getElementById('menu-toggle');
+        const mobileMenu = document.getElementById('mobile-menu');
+        menuToggle.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // 導航欄滾動隱藏
+        let lastScroll = 0;
+        window.addEventListener('scroll', () => {
+            const currentScroll = window.pageYOffset;
+            if (currentScroll > lastScroll && currentScroll > 100) {
+                document.getElementById('navbar').classList.add('navbar-hidden');
+            } else {
+                document.getElementById('navbar').classList.remove('navbar-hidden');
+            }
+            lastScroll = currentScroll;
+        });
+
+        // 收入分部柱狀圖
+        new Chart(document.getElementById('revenueChart'), {
+            type: 'bar',
+            data: {
+                labels: ['2022', '2023', '2024'],
+                datasets: [
+                    { label: '電商零售', data: [9500, 9800, 10000], backgroundColor: '#1E90FF' },
+                    { label: '京東物流', data: [1200, 1350, 1500], backgroundColor: '#32CD32' },
+                    { label: '新業務', data: [300, 400, 500], backgroundColor: '#FF4500' }
+                ]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: { beginAtZero: true, title: { display: true, text: '收入 (億元人民幣)' } },
+                    x: { title: { display: true, text: '年份' } }
+                }
+            }
+        });
+
+        // 市場規模折線圖
+        new Chart(document.getElementById('marketChart'), {
+            type: 'line',
+            data: {
+                labels: ['2022', '2023', '2024', '2025E', '2026E'],
+                datasets: [
+                    { label: '中國電商市場', data: [120000, 130000, 140000, 150000, 160000], borderColor: '#1E90FF', fill: false },
+                    { label: '京東市場份額', data: [24000, 26000, 28000, 30000, 32000], borderColor: '#FF4500', fill: false }
+                ]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: { beginAtZero: false, title: { display: true, text: '市場規模 (億元人民幣)' } },
+                    x: { title: { display: true, text: '年份' } }
+                }
+            }
+        });
+
+        // 波特五力分析雷達圖
+        new Chart(document.getElementById('porterChart'), {
+            type: 'radar',
+            data: {
+                labels: ['現有競爭者', '潛在進入者', '替代品', '買方議價', '供應商議價'],
+                datasets: [
+                    { label: '京東競爭壓力', data: [8, 5, 5, 7, 4], backgroundColor: 'rgba(30, 144, 255, 0.2)', borderColor: '#1E90FF' }
+                ]
+            },
+            options: {
+                responsive: true,
+                scale: { ticks: { beginAtZero: true, max: 10 } }
+            }
+        });
+    </script>
+</body>
+</html>
